@@ -1,425 +1,230 @@
-amp = chr(38)
-amp_e = amp + "amp;"
-lt_e = amp + "lt;"
-gt_e = amp + "gt;"
-quot_e = amp + "quot;"
-bull_e = amp + "bull;"
-chk_e = amp + "#10003;"
-crs_e = amp + "#10005;"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credential Verification</title>
+<style>
+  :root {
+    --ink: #1c1a17;
+    --muted: #6b665e;
+    --paper: #ffffff;
+    --bg: #f6f5f2;
+    --amber: #e8920c;
+    --line: #dedad2;
+    --ok-bg: #e7f4ea;
+    --ok-line: #2f8a46;
+    --ok-ink: #17512a;
+    --err-bg: #fbe8e6;
+    --err-line: #c0392b;
+    --err-ink: #7a1f16;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #f1eee8;
+      --muted: #a8a299;
+      --paper: #1f1d1a;
+      --bg: #141311;
+      --line: #3a3732;
+      --ok-bg: #12301b;
+      --ok-line: #4cb36a;
+      --ok-ink: #bfe8cb;
+      --err-bg: #3a1815;
+      --err-line: #e0675a;
+      --err-ink: #f5c6c0;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 24px 16px 48px;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  label { position: absolute; left: -9999px; }
+  input[type="text"] {
+    flex: 1 1 240px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  button {
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 0;
+    border-radius: 6px;
+    background: var(--amber);
+    color: #1c1a17;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(0.95); }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-lines = [
-    "<!DOCTYPE html>",
-    "<html lang=\"en\">",
-    "<head>",
-    "  <meta charset=\"UTF-8\" />",
-    "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
-    "  <title>Credential Verification Registry — INV-26-8419</title>",
-    "  <style>",
-    "    :root {",
-    "      --bg: #f4f6f9;",
-    "      --surface: #ffffff;",
-    "      --text-main: #1e242b;",
-    "      --text-muted: #5a6577;",
-    "      --border: #e2e6ec;",
-    "      --accent: #f39200;",
-    "      --ok-bg: #ecfdf5;",
-    "      --ok-border: #a7f3d0;",
-    "      --ok-text: #065f46;",
-    "      --err-bg: #fef2f2;",
-    "      --err-border: #fecaca;",
-    "      --err-text: #991b1b;",
-    "    }",
-    "",
-    "    * {",
-    "      box-sizing: border-box;",
-    "      margin: 0;",
-    "      padding: 0;",
-    "    }",
-    "",
-    "    body {",
-    "      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Inter, Helvetica, Arial, sans-serif;",
-    "      background-color: var(--bg);",
-    "      color: var(--text-main);",
-    "      min-height: 100vh;",
-    "      display: flex;",
-    "      flex-direction: column;",
-    "      align-items: center;",
-    "      justify-content: center;",
-    "      padding: 24px 16px;",
-    "    }",
-    "",
-    "    .container {",
-    "      width: 100%;",
-    "      max-width: 580px;",
-    "      background: var(--surface);",
-    "      border: 1px solid var(--border);",
-    "      border-top: 4px solid var(--accent);",
-    "      border-radius: 10px;",
-    "      box-shadow: 0 10px 28px rgba(30, 36, 43, 0.06);",
-    "      padding: 32px 28px;",
-    "    }",
-    "",
-    "    .header {",
-    "      text-align: center;",
-    "      margin-bottom: 24px;",
-    "    }",
-    "",
-    "    .header .eyebrow {",
-    "      font-size: 11px;",
-    "      font-weight: 700;",
-    "      letter-spacing: 0.12em;",
-    "      text-transform: uppercase;",
-    "      color: var(--accent);",
-    "      margin-bottom: 6px;",
-    "    }",
-    "",
-    "    .header h1 {",
-    "      font-size: 21px;",
-    "      font-weight: 700;",
-    "      color: var(--text-main);",
-    "      margin-bottom: 6px;",
-    "    }",
-    "",
-    "    .header p {",
-    "      font-size: 13.5px;",
-    "      color: var(--text-muted);",
-    "      line-height: 1.45;",
-    "    }",
-    "",
-    "    .search-box {",
-    "      display: flex;",
-    "      gap: 10px;",
-    "      margin-bottom: 8px;",
-    "    }",
-    "",
-    "    .search-box input {",
-    "      flex: 1;",
-    "      height: 44px;",
-    "      padding: 0 14px;",
-    "      font-size: 14.5px;",
-    "      font-weight: 600;",
-    "      letter-spacing: 0.03em;",
-    "      color: var(--text-main);",
-    "      background: #fafbfc;",
-    "      border: 1px solid var(--border);",
-    "      border-radius: 6px;",
-    "      outline: none;",
-    "      text-transform: uppercase;",
-    "      transition: border-color 0.15s ease, box-shadow 0.15s ease;",
-    "    }",
-    "",
-    "    .search-box input:focus {",
-    "      background: #ffffff;",
-    "      border-color: var(--accent);",
-    "      box-shadow: 0 0 0 3px rgba(243, 146, 0, 0.14);",
-    "    }",
-    "",
-    "    .search-box button {",
-    "      height: 44px;",
-    "      padding: 0 20px;",
-    "      font-size: 14px;",
-    "      font-weight: 600;",
-    "      color: #ffffff;",
-    "      background: var(--text-main);",
-    "      border: none;",
-    "      border-radius: 6px;",
-    "      cursor: pointer;",
-    "      transition: background 0.15s ease;",
-    "    }",
-    "",
-    "    .search-box button:hover {",
-    "      background: #2f3842;",
-    "    }",
-    "",
-    "    .result-area {",
-    "      margin-top: 22px;",
-    "      display: none;",
-    "    }",
-    "",
-    "    .result-area.visible {",
-    "      display: block;",
-    "    }",
-    "",
-    "    .status-banner {",
-    "      display: flex;",
-    "      align-items: center;",
-    "      gap: 10px;",
-    "      padding: 12px 14px;",
-    "      border-radius: 6px;",
-    "      font-size: 13.5px;",
-    "      font-weight: 600;",
-    "      margin-bottom: 18px;",
-    "    }",
-    "",
-    "    .status-banner.valid {",
-    "      background: var(--ok-bg);",
-    "      border: 1px solid var(--ok-border);",
-    "      color: var(--ok-text);",
-    "    }",
-    "",
-    "    .status-banner.invalid {",
-    "      background: var(--err-bg);",
-    "      border: 1px solid var(--err-border);",
-    "      color: var(--err-text);",
-    "      margin-bottom: 0;",
-    "    }",
-    "",
-    "    .cert-card {",
-    "      border: 1px solid var(--border);",
-    "      border-radius: 8px;",
-    "      background: #fcfcfd;",
-    "      padding: 20px;",
-    "    }",
-    "",
-    "    .cert-top {",
-    "      display: flex;",
-    "      justify-content: space-between;",
-    "      align-items: flex-start;",
-    "      gap: 12px;",
-    "      padding-bottom: 14px;",
-    "      margin-bottom: 14px;",
-    "      border-bottom: 1px solid var(--border);",
-    "    }",
-    "",
-    "    .cert-org {",
-    "      font-size: 11.5px;",
-    "      font-weight: 700;",
-    "      letter-spacing: 0.06em;",
-    "      text-transform: uppercase;",
-    "      color: var(--accent);",
-    "      margin-bottom: 4px;",
-    "    }",
-    "",
-    "    .cert-title {",
-    "      font-size: 16px;",
-    "      font-weight: 700;",
-    "      color: var(--text-main);",
-    "    }",
-    "",
-    "    .badge-id {",
-    "      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;",
-    "      font-size: 12px;",
-    "      font-weight: 700;",
-    "      background: #eef1f5;",
-    "      color: var(--text-main);",
-    "      padding: 4px 9px;",
-    "      border-radius: 4px;",
-    "      white-space: nowrap;",
-    "    }",
-    "",
-    "    .field-grid {",
-    "      display: grid;",
-    "      grid-template-columns: 1fr 1fr;",
-    "      gap: 14px 16px;",
-    "    }",
-    "",
-    "    .field.full {",
-    "      grid-column: 1 / -1;",
-    "    }",
-    "",
-    "    .field-label {",
-    "      font-size: 11px;",
-    "      font-weight: 600;",
-    "      text-transform: uppercase;",
-    "      letter-spacing: 0.05em;",
-    "      color: var(--text-muted);",
-    "      margin-bottom: 3px;",
-    "    }",
-    "",
-    "    .field-value {",
-    "      font-size: 14px;",
-    "      font-weight: 600;",
-    "      color: var(--text-main);",
-    "      line-height: 1.4;",
-    "    }",
-    "",
-    "    .field-value.normal {",
-    "      font-weight: 400;",
-    "      font-size: 13.5px;",
-    "    }",
-    "",
-    "    .tags {",
-    "      display: flex;",
-    "      flex-wrap: wrap;",
-    "      gap: 6px;",
-    "      margin-top: 4px;",
-    "    }",
-    "",
-    "    .tag {",
-    "      font-size: 12px;",
-    "      font-weight: 500;",
-    "      color: var(--text-main);",
-    "      background: #ffffff;",
-    "      border: 1px solid var(--border);",
-    "      padding: 4px 9px;",
-    "      border-radius: 4px;",
-    "    }",
-    "",
-    "    .footer-note {",
-    "      margin-top: 18px;",
-    "      text-align: center;",
-    "      font-size: 11.5px;",
-    "      color: var(--text-muted);",
-    "    }",
-    "",
-    "    @media (max-width: 480px) {",
-    "      .field-grid {",
-    "        grid-template-columns: 1fr;",
-    "      }",
-    "      .search-box {",
-    "        flex-direction: column;",
-    "      }",
-    "      .search-box button {",
-    "        width: 100%;",
-    "      }",
-    "    }",
-    "  </style>",
-    "</head>",
-    "<body>",
-    "  <div class=\"container\">",
-    "    <div class=\"header\">",
-    "      <div class=\"eyebrow\">Credential Verification Portal</div>",
-    "      <h1>Verify Document Authenticity</h1>",
-    "      <p>Enter a Credential ID below to validate an issued project certificate.</p>",
-    "    </div>",
-    "",
-    "    <form class=\"search-box\" id=\"verifyForm\">",
-    "      <input",
-    "        type=\"text\"",
-    "        id=\"credentialInput\"",
-    "        placeholder=\"e.g. INV-26-8419\"",
-    "        autocomplete=\"off\"",
-    "        spellcheck=\"false\"",
-    "        required",
-    "      />",
-    "      <button type=\"submit\">Verify</button>",
-    "    </form>",
-    "",
-    "    <div class=\"result-area\" id=\"resultArea\"></div>",
-    "  </div>",
-    "",
-    "  <div class=\"footer-note\">",
-    f"    Official Digital Verification Registry {bull_e} Records are indexed by Credential ID",
-    "  </div>",
-    "",
-    "  <script>",
-    "    const CERTIFICATES = {",
-    "      \"INV-26-8419\": {",
-    "        id: \"INV-26-8419\",",
-    "        recipient: \"Mexriban Abilova\",",
-    "        title: \"Certificate of Project Completion\",",
-    "        project: \"Inventory Audit & Asset Valuation Project\",",
-    "        organization: \"Alpha-Omega Azerbaijan\",",
-    "        issueDate: \"November 30, 2026\",",
-    "        issuedBy: \"Rustam Hadili, Project Lead\",",
-    "        competencies: [",
-    "          \"Physical Asset Auditing\",",
-    "          \"Systematic Photo-Cataloging\",",
-    "          \"Market Price Benchmarking\",",
-    "          \"Inventory Data Structuring\"",
-    "        ]",
-    "      }",
-    "    };",
-    "",
-    "    const form = document.getElementById(\"verifyForm\");",
-    "    const input = document.getElementById(\"credentialInput\");",
-    "    const resultArea = document.getElementById(\"resultArea\");",
-    "",
-    "    function renderCertificate(rawId) {",
-    "      const cleanId = (rawId || \"\").trim().toUpperCase();",
-    "      if (!cleanId) return;",
-    "",
-    "      input.value = cleanId;",
-    "      const record = CERTIFICATES[cleanId];",
-    "      resultArea.classList.add(\"visible\");",
-    "",
-    "      if (!record) {",
-    "        resultArea.innerHTML = `",
-    "          <div class=\"status-banner invalid\">",
-    f"            <span>{crs_e}</span>",
-    "            <span>Record Not Found — No valid credential matches ID \"${escapeHtml(cleanId)}\".</span>",
-    "          </div>",
-    "        `;",
-    "        return;",
-    "      }",
-    "",
-    "      const tagsHtml = record.competencies",
-    "        .map(item => `<span class=\"tag\">${escapeHtml(item)}</span>`)",
-    "        .join(\"\");",
-    "",
-    "      resultArea.innerHTML = `",
-    "        <div class=\"status-banner valid\">",
-    f"          <span>{chk_e}</span>",
-    "          <span>Verified Credential — This document is authentic and active.</span>",
-    "        </div>",
-    "        <div class=\"cert-card\">",
-    "          <div class=\"cert-top\">",
-    "            <div>",
-    "              <div class=\"cert-org\">${escapeHtml(record.organization)}</div>",
-    "              <div class=\"cert-title\">${escapeHtml(record.title)}</div>",
-    "            </div>",
-    "            <div class=\"badge-id\">${escapeHtml(record.id)}</div>",
-    "          </div>",
-    "          <div class=\"field-grid\">",
-    "            <div class=\"field\">",
-    "              <div class=\"field-label\">Recipient</div>",
-    "              <div class=\"field-value\">${escapeHtml(record.recipient)}</div>",
-    "            </div>",
-    "            <div class=\"field\">",
-    "              <div class=\"field-label\">Issue Date</div>",
-    "              <div class=\"field-value\">${escapeHtml(record.issueDate)}</div>",
-    "            </div>",
-    "            <div class=\"field full\">",
-    "              <div class=\"field-label\">Project Scope</div>",
-    "              <div class=\"field-value normal\">${escapeHtml(record.project)} (350+ cataloged assets)</div>",
-    "            </div>",
-    "            <div class=\"field full\">",
-    "              <div class=\"field-label\">Verified Competencies</div>",
-    "              <div class=\"tags\">${tagsHtml}</div>",
-    "            </div>",
-    "            <div class=\"field full\">",
-    "              <div class=\"field-label\">Authorized Signatory</div>",
-    "              <div class=\"field-value normal\">${escapeHtml(record.issuedBy)}</div>",
-    "            </div>",
-    "          </div>",
-    "        </div>",
-    "      `;",
-    "    }",
-    "",
-    "    function escapeHtml(str) {",
-    "      return String(str)",
-    f"        .replace(/&/g, \"{amp_e}\")",
-    f"        .replace(/</g, \"{lt_e}\")",
-    f"        .replace(/>/g, \"{gt_e}\")",
-    f"        .replace(/\"/g, \"{quot_e}\");",
-    "    }",
-    "",
-    "    form.addEventListener(\"submit\", function (e) {",
-    "      e.preventDefault();",
-    "      const val = input.value.trim().toUpperCase();",
-    "      if (!val) return;",
-    "      const newUrl = `${window.location.pathname}?id=${encodeURIComponent(val)}`;",
-    "      window.history.replaceState(null, \"\", newUrl);",
-    "      renderCertificate(val);",
-    "    });",
-    "",
-    "    window.addEventListener(\"DOMContentLoaded\", function () {",
-    "      const params = new URLSearchParams(window.location.search);",
-    "      const idFromUrl = params.get(\"id\");",
-    "      if (idFromUrl) {",
-    "        renderCertificate(idFromUrl);",
-    "      }",
-    "    });",
-    "  </script>",
-    "</body>",
-    "</html>",
-]
+  .banner {
+    border: 1px solid;
+    border-left-width: 6px;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .banner strong { display: block; font-size: 1.05rem; }
+  .banner.ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-ink); }
+  .banner.err { background: var(--err-bg); border-color: var(--err-line); color: var(--err-ink); }
 
-full_html = "\n".join(lines) + "\n"
-with open("complete_index.html", "w", encoding="utf-8") as f:
-    f.write(full_html)
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--amber);
+    border-radius: 6px;
+    padding: 24px;
+  }
+  .card .org { font-weight: 700; letter-spacing: 0.02em; }
+  .card .title { font-size: 1.4rem; font-weight: 700; margin: 12px 0 2px; }
+  .card .recipient { font-family: Georgia, "Times New Roman", serif; font-size: 1.9rem; margin: 0 0 16px; }
+  dl { margin: 0; display: grid; grid-template-columns: 11rem 1fr; gap: 10px 16px; }
+  dt { color: var(--muted); font-size: 0.9rem; }
+  dd { margin: 0; }
+  ul { margin: 0; padding-left: 1.1rem; }
+  @media (max-width: 520px) {
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 10px; }
+  }
+  .hidden { display: none; }
+  noscript { display: block; padding: 12px; background: var(--err-bg); color: var(--err-ink); border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Credential verification</h1>
+  <p class="lead">Enter a credential ID to check it against the Alpha-Omega Azerbaijan record.</p>
+  <noscript>JavaScript is required to verify a credential.</noscript>
 
-print("Lines:", len(lines), "Bytes:", len(full_html.encode("utf-8")))
-print("Has <script>:", "<script>" in full_html, "Has </html>:", "</html>" in full_html)
-print("Braces diff:", full_html.count("{") - full_html.count("}"))
-print("Parens diff:", full_html.count("(") - full_html.count(")"))
+  <form id="verify-form" autocomplete="off">
+    <label for="cred-id">Credential ID</label>
+    <input type="text" id="cred-id" name="id" placeholder="XXX-00-0000" spellcheck="false">
+    <button type="submit">Verify</button>
+  </form>
+
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var RECORDS = {
+    "INV-26-8419": {
+      id: "INV-26-8419",
+      organization: "Alpha-Omega Azerbaijan",
+      title: "Certificate of Project Completion",
+      recipient: "Mexriban Abilova",
+      issueDate: "November 30, 2026",
+      project: "Inventory Audit & Asset Valuation Project",
+      projectNote: "350+ cataloged assets",
+      competencies: [
+        "Physical Asset Auditing",
+        "Systematic Photo-Cataloging",
+        "Market Price Benchmarking",
+        "Inventory Data Structuring"
+      ],
+      signatory: "Rustam Hadili, Project Lead"
+    }
+  };
+
+  var form = document.getElementById("verify-form");
+  var input = document.getElementById("cred-id");
+  var result = document.getElementById("result");
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) { node.className = className; }
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+
+  function banner(kind, heading, message) {
+    var box = el("div", "banner " + kind);
+    box.setAttribute("role", kind === "err" ? "alert" : "status");
+    box.appendChild(el("strong", "", heading));
+    box.appendChild(el("span", "", message));
+    return box;
+  }
+
+  function row(dl, label, valueNode) {
+    dl.appendChild(el("dt", "", label));
+    var dd = el("dd");
+    if (typeof valueNode === "string") { dd.textContent = valueNode; }
+    else { dd.appendChild(valueNode); }
+    dl.appendChild(dd);
+  }
+
+  function renderFound(rec) {
+    result.textContent = "";
+    result.appendChild(banner("ok", "Verified Credential", "This document is authentic and active."));
+
+    var card = el("article", "card");
+    card.appendChild(el("div", "org", rec.organization));
+    card.appendChild(el("div", "title", rec.title));
+    card.appendChild(el("p", "recipient", rec.recipient));
+
+    var dl = el("dl");
+    row(dl, "Credential ID", rec.id);
+    row(dl, "Status", "Verified Credential. This document is authentic and active.");
+    row(dl, "Issue date", rec.issueDate);
+    row(dl, "Project", rec.project + " (" + rec.projectNote + ")");
+    var list = el("ul");
+    rec.competencies.forEach(function (c) { list.appendChild(el("li", "", c)); });
+    row(dl, "Verified competencies", list);
+    row(dl, "Authorized signatory", rec.signatory);
+    card.appendChild(dl);
+    result.appendChild(card);
+  }
+
+  function renderNotFound(id) {
+    result.textContent = "";
+    var message = id
+      ? "No credential with ID \u201C" + id + "\u201D exists in this registry. Check the ID on the certificate and try again."
+      : "Enter a credential ID to verify.";
+    result.appendChild(banner("err", "Record Not Found", message));
+  }
+
+  function verify(rawId) {
+    var id = String(rawId || "").trim().toUpperCase();
+    input.value = id;
+    var rec = Object.prototype.hasOwnProperty.call(RECORDS, id) ? RECORDS[id] : null;
+    if (rec) { renderFound(rec); } else { renderNotFound(id); }
+    return id;
+  }
+
+  function updateUrl(id) {
+    try {
+      var url = new URL(window.location.href);
+      if (id) { url.searchParams.set("id", id); } else { url.searchParams.delete("id"); }
+      window.history.replaceState(null, "", url.toString());
+    } catch (err) {
+      /* URL update is cosmetic; ignore failures (e.g. file:// previews) */
+    }
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = verify(input.value);
+    updateUrl(id);
+  });
+
+  var initial = new URLSearchParams(window.location.search).get("id");
+  if (initial && initial.trim()) { verify(initial); }
+})();
+</script>
+</body>
+</html>
