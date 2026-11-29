@@ -106,7 +106,7 @@
 <body>
 <main>
   <h1>Credential verification</h1>
-  <p class="lead">Enter a credential ID to check it against the Alpha-Omega Azerbaijan record.</p>
+  <p class="lead">Enter a credential ID to check it against the Alpha-Omega LLC record.</p>
   <noscript>JavaScript is required to verify a credential.</noscript>
 
   <form id="verify-form" autocomplete="off">
@@ -125,11 +125,12 @@
   var RECORDS = {
     "INV-26-8419": {
       id: "INV-26-8419",
-      organization: "Alpha-Omega Azerbaijan",
-      title: "Certificate of Project Completion",
-      recipient: "Mexriban Abilova",
+      organization: "Alpha-Omega LLC",
+      title: "Certificate of Appreciation",
+      recognition: "Volunteer Project Recognition",
+      recipient: "Mehriban Abilova",
       issueDate: "November 30, 2026",
-      project: "Inventory Audit & Asset Valuation Project",
+      project: "Inventory Audit & Asset Valuation Volunteer Project",
       projectNote: "350+ cataloged assets",
       competencies: [
         "Physical Asset Auditing",
@@ -137,7 +138,7 @@
         "Market Price Benchmarking",
         "Inventory Data Structuring"
       ],
-      signatory: "Rustam Hadili, Project Lead"
+      signatory: "Inara Mirzazade, Director"
     }
   };
 
@@ -180,6 +181,7 @@
     var dl = el("dl");
     row(dl, "Credential ID", rec.id);
     row(dl, "Status", "Verified Credential. This document is authentic and active.");
+    row(dl, "Recognition", rec.recognition);
     row(dl, "Issue date", rec.issueDate);
     row(dl, "Project", rec.project + " (" + rec.projectNote + ")");
     var list = el("ul");
